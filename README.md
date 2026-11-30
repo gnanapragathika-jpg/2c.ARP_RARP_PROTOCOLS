@@ -18,91 +18,118 @@ stored.
 P
 ## PROGRAM - ARP
 
+## server code
 ```
-SERVER:
 import socket
 
 s = socket.socket()
 s.bind(('localhost', 8000))
-s.listen(5)
-print("ARP Server is listening on port 8000...")
-c, addr = s.accept()
+s.listen(1)
 
-address = {
-    "148.129.123.45": "5D:BC:E3:FA",
-    "109.178.123.45": "8A:2B:3C:4D",
+print("ARP Server is waiting...")
+c, addr = s.accept()
+print("Connected to client:", addr)
+
+arp_table = {
+    "192.168.1.1": "AA:BB:CC:DD:EE:01",
+    "192.168.1.2": "AA:BB:CC:DD:EE:02",
+    "192.168.1.3": "AA:BB:CC:DD:EE:03"
 }
 
-while True:
-    ip = c.recv(1024).decode()
-    print(f"Received IP: {ip}")
-    mac = address.get(ip, "Not Found")
-    c.send(mac.encode())
+ip = c.recv(1024).decode()
+print("Received IP Address:", ip)
 
-CLIENT:
+mac = arp_table.get(ip, "MAC Address not found")
 
+c.send(mac.encode())
+
+c.close()
+s.close()
+```
+
+## client code
+```
 import socket
 
 s = socket.socket()
 s.connect(('localhost', 8000))
 
-while True:
-    ip = input("Enter Logical Address (IP): ")
-    s.send(ip.encode())
-    print("MAC Address:", s.recv(1024).decode())
+ip = input("Enter IP Address: ")
 
+s.send(ip.encode())
+
+mac = s.recv(1024).decode()
+
+print("MAC Address:", mac)
+
+s.close()
 ```
-## OUPUT - ARP
 
-<img width="1919" height="329" alt="image" src="https://github.com/user-attachments/assets/b3c8c445-3210-47f8-bb01-cb3923b4f42c" />
+## Output - ARP
 
-<img width="1919" height="324" alt="image" src="https://github.com/user-attachments/assets/b09fbf03-7287-438c-967b-2e1c1419f7c8" />
+## server
+<img width="562" height="94" alt="694365540-2944b314-e458-4605-9ae1-81e4beacea53" src="https://github.com/user-attachments/assets/f7a89ca5-865e-4041-bf12-5f774b33fa25" />
 
+## client
+<img width="564" height="95" alt="694366773-a6c58dc7-b982-438a-9829-d4c63c055542" src="https://github.com/user-attachments/assets/6a42a828-630b-4672-bf2f-b2d950f83f5d" />
 
 ## PROGRAM - RARP
-```
-SERVER:
 
+## server code
+```
 import socket
 
 s = socket.socket()
 s.bind(('localhost', 8001))
-s.listen(5)
-print("RARP Server is listening on port 8001...")
-c, addr = s.accept()
+s.listen(1)
 
-address = {
-    "5D:BC:E3:FA" : "148.129.123.45",
-    "8A:2B:3C:4D" : "109.178.123.45",
+print("RARP Server is waiting...")
+c, addr = s.accept()
+print("Connected to client:", addr)
+
+rarp_table = {
+    "AA:BB:CC:DD:EE:01": "192.168.1.1",
+    "AA:BB:CC:DD:EE:02": "192.168.1.2",
+    "AA:BB:CC:DD:EE:03": "192.168.1.3"
 }
 
-while True:
-    mac = c.recv(1024).decode()
-    print(f"Received MAC: {mac}")
-    ip = address.get(mac, "Not Found")
-    c.send(ip.encode())
+mac = c.recv(1024).decode()
+print("Received MAC Address:", mac)
 
-CLIENT:
+ip = rarp_table.get(mac, "IP Address not found")
 
+c.send(ip.encode())
+
+c.close()
+s.close()
+```
+
+## client code
+```
 import socket
 
 s = socket.socket()
 s.connect(('localhost', 8001))
 
-while True:
-    mac = input("Enter Physical Address (MAC): ")
-    s.send(mac.encode())
-    print("IP Address:", s.recv(1024).decode())
+mac = input("Enter MAC Address: ")
 
-  ```
-## OUPUT -RARP
+s.send(mac.encode())
 
-<img width="1919" height="319" alt="image" src="https://github.com/user-attachments/assets/2e5be3cb-97c2-4f5e-b5d8-dbbbdedb107d" />
+ip = s.recv(1024).decode()
 
-<img width="1888" height="307" alt="image" src="https://github.com/user-attachments/assets/e785fb14-a3ee-49e5-9f0a-80ce3bfdcadf" />
+print("IP Address:", ip)
 
+s.close()
+```
 
-## RESULT
-Thus, the python program for simulating ARP protocols using TCP was successfully 
-executed.
+## Output - RARP
 
+## server
+<img width="578" height="118" alt="694370098-44fefcd2-590e-4714-997f-9a5ce2602c80" src="https://github.com/user-attachments/assets/b703d45a-7e3b-49e4-a93b-5c35f22766c7" />
+
+## client
+<img width="572" height="97" alt="694370847-b02eb2c8-1d8a-4367-ad62-d32021ca3f12" src="https://github.com/user-attachments/assets/96a7e13d-18ef-441d-9dd1-139689a7a2ce" />
+
+## Result
+
+Thus, the python program for simulating ARP protocols using TCP was successfully executed.
